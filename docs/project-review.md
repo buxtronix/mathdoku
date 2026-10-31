@@ -60,9 +60,10 @@ storage all have clear structure. The main risks are around the code, not in it:
 JAVA_HOME=~/.jdks/jbr-21.0.11 ./gradlew assembleDebug lintDebug
 ```
 
-- The JDK matters. Android Studio's bundled JBR at `/opt/android-studio/jbr` is Java 25, and
-  Gradle 8.10 fails on it with a bare `25.0.3` error. The system JDKs (8 and 11) are too old.
-- `--offline` fails on this machine because `aapt2` for AGP 8.6.0 is not in the Gradle cache.
+- **Updated 2026-10-31:** on the `build-and-tests` work, Gradle is 8.14.3, AGP is 8.13.2, and
+  `gradle/gradle-daemon-jvm.properties` pins the build to JDK 21. `./gradlew` now works whichever
+  JDK `JAVA_HOME` selects (tested with 11, 21 and Studio's 25), so `JAVA_HOME` no longer matters.
+  `./gradlew testDebugUnitTest` runs the unit tests; see [testing](testing.md).
 - CI (`.github/workflows/CI.yml`) runs `./gradlew build` on JDK 21 and uploads the debug APK.
   Lint cannot fail the build (`abortOnError = false`).
 - `val javaVersion = VERSION_21` in `app/build.gradle.kts` is now unused; the compile options
@@ -217,7 +218,8 @@ destructive developer menu. No source or config file has changed since the APK w
 2024-09-24, so the working tree is the 604 source. Commit it as it stands. The source of 600 and
 602 no longer exists.
 
-**H2. No automated tests.** The generator, solver, cage arithmetic, definition parsing and
+**H2. No automated tests.** Addressed by the [unit test suite](testing.md); the text below is the
+original finding. The generator, solver, cage arithmetic, definition parsing and
 storage format are pure enough to test, and they are what a modernisation is most likely to break.
 Android classes (`Log`, `AsyncTask`, singletons) are the main obstacle, and `testInstrumentationRunner`
 still names a removed runner.

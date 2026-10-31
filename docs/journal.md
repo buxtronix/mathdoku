@@ -7,6 +7,27 @@ was done, what was decided and what is still open.
 
 - [Project review](project-review.md): architecture, findings and recommended order of work.
 - [2024 release history](release-history-2024.md): timeline of 600 to 604, the data wipe and the target change.
+- [Testing](testing.md): how to run the tests, what they cover, and device testing.
+
+## 2026-10-31: Build modernised and unit tests added
+
+**Done** (committed on local branch `build-and-tests`; the maintainer asked that nothing is pushed
+unless they explicitly say so)
+
+- Merged the baseline into `master` and pushed it.
+- Upgraded to Gradle 8.14.3 and AGP 8.13.2, build-tools 35.0.0, and pinned the build to JDK 21.
+  Target and compile SDK stay at 34 for now.
+- `DevelopmentHelper.mMode` now follows the build type. Checked in the APKs: debug is
+  `DEVELOPMENT`, release is `PRODUCTION`.
+- Added 34 Robolectric unit tests. `./gradlew build` passes, and a debug build ran on the Pixel 5
+  without a crash. The test app was removed afterwards.
+
+**Learned**
+
+- Today's generator rebuilds exactly the puzzles that 2.12 made from the same seeds, so generation
+  has not changed since 2013.
+- A broken random generator makes puzzle generation loop forever, so test tasks now have a 5-minute
+  limit. The release app has no such limit, although the user can cancel generation.
 
 ## 2026-10-31: Baseline committed
 
