@@ -268,11 +268,11 @@ with no permission and serves device info, preferences and screenshots from the 
 any installed app that asks, if a feedback file exists. Its comment acknowledges this. Use
 `androidx.core.content.FileProvider` with temporary URI grants.
 
-**M9. Finished replays can update the wrong statistics row.** Not fixed. `Grid.save` passes a
-solving attempt id to `updateSolvingAttemptToBeIncludedInStatistics`, which compares it with
-`statistics._id` (`StatisticsDatabaseAdapter.java:818`). This only works while the two ids happen to
-match. M8 made them differ, and they stay different in databases that have been through it, so a
-finished replay may not become the counted attempt. **Read**, not reproduced.
+**M9. Finished replays can update the wrong statistics row.** Fixed for 605, and tested in unit
+tests only. `Grid.save` passed a solving attempt id where a `statistics._id` was expected. That
+only works while the two ids match, and M8 made them differ. In a test with ids one apart, the
+older attempt stayed counted. A larger gap would match no row, leaving the grid with no counted
+attempt (**Read**), so the 605 migration also repairs grids in that state.
 
 **M8. Hidden-operator games are duplicated, and never count as solved.** Fixed for 605, including
 a migration which merges existing duplicates. Tested on a device from a real 604 game through to
@@ -347,7 +347,7 @@ Holo themes, and AChartEngine, which is no longer maintained.
 2. **Check the outside world.** Play Console policy status for 604.
 3. **Add a safety net.** Unit tests for the solver, cage arithmetic, generator determinism (seed
    to puzzle) and round trips of definitions and storage strings.
-4. **Fix the small bugs:** M8, M1 and M2 are done. M9, M3 and the BugSense removal remain.
+4. **Fix the small bugs:** M8, M9, M1 and M2 are done. M3 and the BugSense removal remain.
 5. **Modernise for API 36.** Confirmed as a main goal by the maintainer. Migrate to AndroidX, then
    raise the target and handle insets and back. This is the largest item, and each step should be
    tested on a device.

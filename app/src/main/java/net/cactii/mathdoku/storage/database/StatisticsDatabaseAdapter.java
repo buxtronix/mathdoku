@@ -213,6 +213,29 @@ public class StatisticsDatabaseAdapter extends DatabaseAdapter {
 	}
 
 	/**
+	 * Selects the statistics to be included for each grid which has none. Up
+	 * to revision 604 this could happen when a replay was finished, as the id
+	 * of a solving attempt was used as the id of the statistics record.
+	 * 
+	 * @param db
+	 *            The database in which the statistics are repaired.
+	 */
+	protected static void repairIncludedStatistics(SQLiteDatabase db) {
+		Cursor cursor = db.rawQuery("SELECT DISTINCT " + KEY_GRID_ID + " FROM "
+				+ TABLE + " s WHERE NOT EXISTS (SELECT 1 FROM " + TABLE
+				+ " i WHERE i." + KEY_GRID_ID + " = s." + KEY_GRID_ID
+				+ " AND i." + KEY_INCLUDE_IN_STATISTICS + " = "
+				+ stringBetweenQuotes(toSQLiteBoolean(true)) + ")", null);
+		try {
+			while (cursor.moveToNext()) {
+				renumberReplays(db, cursor.getInt(0));
+			}
+		} finally {
+			cursor.close();
+		}
+	}
+
+	/**
 	 * Numbers the statistics of a grid in order of creation, and includes the
 	 * latest finished one in the statistics. If none is finished, the latest
 	 * one is included.
@@ -869,24 +892,22 @@ public class StatisticsDatabaseAdapter extends DatabaseAdapter {
 	}
 
 	/**
-	 * Set the new solving attempt which has to be included for a specific grid
-	 * in case the cumulative or historic statistics are retrieved.
+	 * Set the new statistics record which has to be included for a specific
+	 * grid in case the cumulative or historic statistics are retrieved.
 	 * 
 	 * @param gridId
-	 *            The grid id for which the solving attempts have to changed.
-	 * @param solvingAttemptId
-	 *            The solving attempt which has to be included for the grid when
-	 *            retrieving the cumulative or historic statistics are
-	 *            retrieved.
+	 *            The grid id for which the statistics have to changed.
+	 * @param statisticsId
+	 *            The statistics record which has to be included for the grid
+	 *            when the cumulative or historic statistics are retrieved.
 	 */
-	public void updateSolvingAttemptToBeIncludedInStatistics(int gridId,
-			int solvingAttemptId) {
+	public void setIncludedInStatistics(int gridId, int statisticsId) {
 		String sql = "UPDATE " + TABLE + " SET " + KEY_INCLUDE_IN_STATISTICS
-				+ " = " + " CASE WHEN " + KEY_ROWID + " = " + solvingAttemptId
+				+ " = " + " CASE WHEN " + KEY_ROWID + " = " + statisticsId
 				+ " THEN " + stringBetweenQuotes(toSQLiteBoolean(true))
 				+ " ELSE " + stringBetweenQuotes(toSQLiteBoolean(false))
 				+ " END " + " WHERE " + KEY_GRID_ID + " = " + gridId + " AND ("
-				+ KEY_ROWID + " = " + solvingAttemptId + " OR "
+				+ KEY_ROWID + " = " + statisticsId + " OR "
 				+ KEY_INCLUDE_IN_STATISTICS + " = "
 				+ stringBetweenQuotes(toSQLiteBoolean(true)) + ")";
 		if (DEBUG_SQL) {

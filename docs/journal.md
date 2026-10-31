@@ -9,9 +9,17 @@ was done, what was decided and what is still open.
 - [2024 release history](release-history-2024.md): timeline of 600 to 604, the data wipe and the target change.
 - [Testing](testing.md): how to run the tests, what they cover, and device testing.
 
+## 2026-10-31: Replay statistics fix (M9)
+
+On local branch `fix-hidden-operators-and-crashes`, not yet committed.
+
+- `Grid.save` now passes the statistics id. The method is renamed `setIncludedInStatistics`.
+- The 605 migration now also repairs grids which have no counted statistics.
+- Added 5 tests, two of which failed before the fix. Unit tests only; not tried on a device.
+
 ## 2026-10-31: Hidden-operator and crash fixes
 
-**Done** (on local branch `fix-hidden-operators-and-crashes`, not yet committed or released)
+**Done** (on local branch `fix-hidden-operators-and-crashes`, committed but not released)
 
 - Fixed M8: `hide_operators` is now read correctly, and a new `DuplicateGridMigration` merges
   existing duplicates when upgrading to 605. Fixing the read alone would have lost progress,

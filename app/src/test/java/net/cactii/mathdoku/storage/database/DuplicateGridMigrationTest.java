@@ -239,8 +239,35 @@ public class DuplicateGridMigrationTest {
 				statistics("grid_id", otherProgress));
 		assertEquals(String.valueOf(unrelated),
 				statistics("grid_id", unrelatedProgress));
-		assertEquals("false",
-				statistics("include_in_statistics", hiddenProgress));
+	}
+
+	@Test
+	public void gridWithoutCountedStatisticsCountsItsLatestFinishedOne() {
+		long grid = grid(OTHER_PUZZLE, false, 1L);
+		long first = progressStatistics(grid, 0, 1000, true);
+		long second = progressStatistics(grid, 1, 2000, true);
+		long unfinished = progressStatistics(grid, 2, 3000, false);
+
+		migrate();
+
+		assertEquals("false", statistics("include_in_statistics", first));
+		assertEquals("true", statistics("include_in_statistics", second));
+		assertEquals("false", statistics("include_in_statistics", unfinished));
+	}
+
+	@Test
+	public void gridWithCountedStatisticsIsNotChanged() {
+		long grid = grid(OTHER_PUZZLE, false, 1L);
+		long counted = progressStatistics(grid, 0, 1000, true);
+		long other = progressStatistics(grid, 1, 2000, true);
+		ContentValues included = new ContentValues();
+		included.put("include_in_statistics", "true");
+		mDb.update("statistics", included, "_id = " + counted, null);
+
+		migrate();
+
+		assertEquals("true", statistics("include_in_statistics", counted));
+		assertEquals("false", statistics("include_in_statistics", other));
 	}
 
 	@Test

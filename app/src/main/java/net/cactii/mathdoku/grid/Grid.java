@@ -939,9 +939,9 @@ public class Grid {
 					&& mGridStatistics.getReplayCount() > 0
 					&& mGridStatistics.isIncludedInStatistics() == false
 					&& saveDueToUpgrade == false) {
-				new StatisticsDatabaseAdapter()
-						.updateSolvingAttemptToBeIncludedInStatistics(mRowId,
-								mSolvingAttemptId);
+				new StatisticsDatabaseAdapter().setIncludedInStatistics(mRowId,
+						mGridStatistics.mId);
+				mGridStatistics.mIncludedInStatistics = true;
 			}
 
 		} // End of synchronised block

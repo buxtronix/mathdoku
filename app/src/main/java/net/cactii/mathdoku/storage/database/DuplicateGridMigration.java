@@ -40,6 +40,8 @@ class DuplicateGridMigration {
 		} finally {
 			cursor.close();
 		}
+
+		StatisticsDatabaseAdapter.repairIncludedStatistics(db);
 	}
 
 	/**

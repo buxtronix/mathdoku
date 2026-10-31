@@ -19,12 +19,14 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 import android.content.ContentValues;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public class GridStorageTest {
 	private static final String DEFINITION = "1:00000101020303040205060407050808:0,4,0:1,5,0:2,1,0:3,2,0:4,4,0:5,7,0:6,3,0:7,1,0:8,2,0";
+	private static final String VISIBLE_DEFINITION = "1:00000101020203030405050604070706:0,4,4:1,1,2:2,2,4:3,1,2:4,1,2:5,1,2:6,2,4:7,4,4";
 	private static final String TIMESTAMP = "2026-10-31 17:55:25.204";
 	private static final int STATUS_UNFINISHED = 50;
 
@@ -173,6 +175,86 @@ public class GridStorageTest {
 				restored.getGridStatistics().mId);
 		assertTrue(restored.getGridGeneratingParameters().mHideOperators);
 		assertEquals(DEFINITION, restored.toGridDefinitionString());
+	}
+
+	/**
+	 * Makes the ids of statistics differ from the ids of solving attempts, as
+	 * they do in a database which contains duplicate grids.
+	 */
+	private void offsetStatisticsIds() {
+		ContentValues statistics = new ContentValues();
+		statistics.put("grid_id", 9999);
+		statistics.put("first_move", TIMESTAMP);
+		statistics.put("last_move", TIMESTAMP);
+		DatabaseHelper.getDatabase().insertOrThrow("statistics", null,
+				statistics);
+	}
+
+	private void finish(Grid grid) {
+		for (GridCell cell : grid.mCells) {
+			cell.setUserValue(cell.getCorrectValue());
+		}
+		assertTrue(grid.checkIfSolved());
+		assertTrue(grid.save());
+	}
+
+	private String includedReplays(Grid grid) {
+		Cursor cursor = DatabaseHelper.getDatabase().rawQuery(
+				"SELECT replay FROM statistics WHERE grid_id = "
+						+ grid.getRowId()
+						+ " AND include_in_statistics = 'true' ORDER BY replay",
+				null);
+		try {
+			StringBuilder replays = new StringBuilder();
+			while (cursor.moveToNext()) {
+				replays.append(cursor.getInt(0)).append(' ');
+			}
+			return replays.toString().trim();
+		} finally {
+			cursor.close();
+		}
+	}
+
+	private Grid finishedGame() {
+		Grid grid = new Grid();
+		assertTrue(grid.load(VISIBLE_DEFINITION));
+		grid.setActive(true);
+		assertTrue(grid.insertInDatabase());
+		finish(grid);
+		return grid;
+	}
+
+	@Test
+	public void finishedReplayCountsWhenIdsMatch() {
+		Grid grid = finishedGame();
+		grid.replay();
+		assertEquals("0", includedReplays(grid));
+
+		finish(grid);
+
+		assertEquals("1", includedReplays(grid));
+	}
+
+	@Test
+	public void finishedReplayCountsWhenIdsDiffer() {
+		offsetStatisticsIds();
+		Grid grid = finishedGame();
+		grid.replay();
+
+		finish(grid);
+
+		assertEquals("1", includedReplays(grid));
+	}
+
+	@Test
+	public void unfinishedReplayDoesNotCount() {
+		offsetStatisticsIds();
+		Grid grid = finishedGame();
+		grid.replay();
+		grid.getCellAt(0, 0).setUserValue(1);
+		assertTrue(grid.save());
+
+		assertEquals("0", includedReplays(grid));
 	}
 
 	@Test

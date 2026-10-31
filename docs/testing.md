@@ -6,7 +6,7 @@
 ./gradlew testDebugUnitTest
 ```
 
-The 51 tests take about 15 seconds and run on the JVM with
+The 56 tests take about 15 seconds and run on the JVM with
 [Robolectric](https://robolectric.org/), which provides working Android classes and real SQLite.
 Plain JUnit is not enough, because `Grid` and `GridCell` build `Paint` objects and use the
 database. `TestEnvironment` creates the singletons that the app normally sets up in
@@ -54,7 +54,8 @@ Each of these deliberate bugs was made in a scratch copy, and each one was caugh
 ### Not covered
 
 - User interface, statistics queries and charts, and `GameFileConverter`.
-- M3 and M9, which are not fixed yet.
+- M3, which is not fixed yet.
+- M9 on a device. Its replay and statistics repair are covered by unit tests only.
 
 ## Device testing
 
