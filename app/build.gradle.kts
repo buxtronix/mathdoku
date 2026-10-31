@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     id("com.android.application")
 }
@@ -7,11 +9,10 @@ android {
 
     val minAndroidVersion = 25
     val androidVersion = 34
-    val javaVersion = JavaVersion.VERSION_21
 
     compileSdk = androidVersion
     // https://developer.android.com/studio/releases/build-tools
-    buildToolsVersion = "34.0.0"
+    buildToolsVersion = "35.0.0"
 
     defaultConfig {
         applicationId = namespace
@@ -19,7 +20,10 @@ android {
         targetSdk = androidVersion
         versionCode = 604
         versionName = "2.14"
-        testInstrumentationRunner = "android.support.test.runner.AndroidJUnitRunner"
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     compileOptions {
@@ -50,8 +54,23 @@ android {
         abortOnError = false
     }
 
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
+
+}
+
+// A broken generator can loop forever, which should fail the build rather
+// than hang it.
+tasks.withType<Test>().configureEach {
+    timeout.set(Duration.ofMinutes(5))
 }
 
 dependencies {
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }

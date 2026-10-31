@@ -1,5 +1,6 @@
 package net.cactii.mathdoku.developmentHelper;
 
+import net.cactii.mathdoku.BuildConfig;
 import net.cactii.mathdoku.Preferences;
 import net.cactii.mathdoku.R;
 import net.cactii.mathdoku.gridGenerating.DialogPresentingGridGenerator;
@@ -17,10 +18,8 @@ import android.content.SharedPreferences.Editor;
  * Testing of this application. Variables and methods should not be used in
  * production code with exception of static variable {@link #mMode}.
  * 
- * Checks on variable {@link #mMode} should always be made in such a way that
- * the result can be determined at compile time. In this way the enclosed block
- * will not be included in the compiled case when the condition for executing
- * the block evaluates to false. Example of intended usage:
+ * Checks on variable {@link #mMode} guard all development code. Example of
+ * intended usage:
  * 
  * <pre class="prettyprint">
  * if (DevelopmentHelper.mode == Mode.UNIT_TESTING) {
@@ -29,9 +28,8 @@ import android.content.SharedPreferences.Editor;
  * }
  * </pre>
  * 
- * IMPORTANT: Use block above also in all helper function in this class. In this
- * way all development code will not be compiled into the APK as long as the
- * development mode is turned off.
+ * IMPORTANT: Use block above also in all helper function in this class. The
+ * code stays in the APK, but it does not run when development mode is off.
  */
 public class DevelopmentHelper {
 	public static String TAG_LOG = "MathDoku.DevelopmentHelper";
@@ -40,7 +38,10 @@ public class DevelopmentHelper {
 		DEVELOPMENT, BUG_SENSE, PRODUCTION
 	}
 
-	public static final Mode mMode = Mode.PRODUCTION;
+	// Debug builds run in development mode and release builds in production
+	// mode. Do not change this by hand when making a release.
+	public static final Mode mMode = BuildConfig.DEBUG ? Mode.DEVELOPMENT
+			: Mode.PRODUCTION;
 
 	// BugSense can be used to track down exceptions which occur while testing
 	// the app with development BUG_SENSE
