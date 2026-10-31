@@ -46,7 +46,7 @@ storage all have clear structure. The main risks are around the code, not in it:
 | minSdk / targetSdk / compileSdk | 25 / 34 / 34 (`HEAD`: target and compile 35) |
 | Build | Gradle 8.10, AGP 8.6.0, build-tools 34.0.0, Java source level 17 |
 | Permissions | None declared, including no `INTERNET` (**Dex**, `aapt2` badging) |
-| Dependencies | Three jars in `app/libs`: support-v4, AChartEngine 1.1.0, BugSense 3.5 |
+| Dependencies | Two jars in `app/libs`: support-v4 and AChartEngine 1.1.0 (BugSense 3.5 removed for 605) |
 | Languages | English, German, Dutch |
 | Tests | None. `app/src/test` and `app/src/androidTest` do not exist |
 | Shrinking | Off (`isMinifyEnabled = false`; `proguard-rules.pro` is referenced but missing) |
@@ -166,8 +166,8 @@ the link. The definition is also what `grid.definition` stores, which is how rep
 
 ### Build modes
 
-`DevelopmentHelper.mMode` is `DEVELOPMENT`, `BUG_SENSE` or `PRODUCTION`, edited by hand before a
-release. Development mode adds a menu (delete database, generate games, reset preferences,
+`DevelopmentHelper.mMode` is `DEVELOPMENT` or `PRODUCTION`. It now follows the build type; at the
+time of this review it was edited by hand before a release. Development mode adds a menu (delete database, generate games, reset preferences,
 unlock archive, clear data), schema consistency checks, and deliberate crashes on slow
 generation (30 seconds) and database insert failures.
 
@@ -292,9 +292,9 @@ stored integers, and a migration should merge existing duplicates.
 - **Development code ships in release builds.** `DevelopmentHelper` claims that `mMode` checks are
   removed at compile time, but an enum comparison is not a Java constant expression, and shrinking
   is off. **Dex:** the `DEVELOPMENT` references are still present.
-- **BugSense is dead weight.** Only an unused API key references it, yet 32 of its classes are in
-  the APK (**Dex**). The app has no `INTERNET` permission, so it could never have reported anything.
-  Remove the jar and the key.
+- **BugSense was dead weight.** Removed for 605, with its jar, API key and build mode. Only the
+  unused key referenced it, yet 32 of its classes were in the APK (**Dex**), and with no `INTERNET`
+  permission it could never have reported anything.
 - **Random difficulty is uneven.** `nextInt(6)` gives 0 to 5 and both 0 and 1 map to Very easy, so
   it gets double the odds (`PuzzleFragmentActivity.java:948`). Dragging the stars to zero also
   counts as Random.
@@ -317,8 +317,7 @@ stored integers, and a migration should merge existing duplicates.
   have 209 strings against 224 in English.
 - 3 `StringFormatMatches` in `GridPlayerView`. Line 479 passes an unused argument to a string with no
   placeholder, which is harmless. Line 152 was flagged for argument type and was not investigated further.
-- 1 `NotificationPermission`. The app does not appear to post notifications, so this likely
-  comes from a bundled jar. **Unverified.**
+- 1 `NotificationPermission`, which came from the BugSense jar: it went away when that was removed.
 
 The largest warning groups are `RtlHardcoded` (67), `SetTextI18n` (23) and `UnusedResources` (15).
 
@@ -347,7 +346,7 @@ Holo themes, and AChartEngine, which is no longer maintained.
 2. **Check the outside world.** Play Console policy status for 604.
 3. **Add a safety net.** Unit tests for the solver, cage arithmetic, generator determinism (seed
    to puzzle) and round trips of definitions and storage strings.
-4. **Fix the small bugs:** M8, M9, M1 and M2 are done. M3 and the BugSense removal remain.
+4. **Fix the small bugs:** M8, M9, M1, M2 and the BugSense removal are done. M3 remains.
 5. **Modernise for API 36.** Confirmed as a main goal by the maintainer. Migrate to AndroidX, then
    raise the target and handle insets and back. This is the largest item, and each step should be
    tested on a device.

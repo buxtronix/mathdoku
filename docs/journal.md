@@ -9,9 +9,16 @@ was done, what was decided and what is still open.
 - [2024 release history](release-history-2024.md): timeline of 600 to 604, the data wipe and the target change.
 - [Testing](testing.md): how to run the tests, what they cover, and device testing.
 
+## 2026-10-31: BugSense removed
+
+Merged into local `master` with the build, test and fix work. Not pushed.
+
+- Removed the jar, its API key and the `BUG_SENSE` build mode. A clean build passes, and neither
+  APK contains its classes. The lint `NotificationPermission` error went with it.
+
 ## 2026-10-31: Replay statistics fix (M9)
 
-On local branch `fix-hidden-operators-and-crashes`, not yet committed.
+Committed on local branch `fix-hidden-operators-and-crashes`.
 
 - `Grid.save` now passes the statistics id. The method is renamed `setIncludedInStatistics`.
 - The 605 migration now also repairs grids which have no counted statistics.

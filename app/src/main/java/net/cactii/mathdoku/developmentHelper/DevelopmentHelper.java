@@ -35,17 +35,13 @@ public class DevelopmentHelper {
 	public static String TAG_LOG = "MathDoku.DevelopmentHelper";
 
 	public enum Mode {
-		DEVELOPMENT, BUG_SENSE, PRODUCTION
+		DEVELOPMENT, PRODUCTION
 	}
 
 	// Debug builds run in development mode and release builds in production
 	// mode. Do not change this by hand when making a release.
 	public static final Mode mMode = BuildConfig.DEBUG ? Mode.DEVELOPMENT
 			: Mode.PRODUCTION;
-
-	// BugSense can be used to track down exceptions which occur while testing
-	// the app with development BUG_SENSE
-	public static String BUG_SENSE_API_KEY = "4fda0366";
 
 	// In development mode the grid generator will show a modified progress
 	// dialog. Following types of progress updates are supported. Actual values
