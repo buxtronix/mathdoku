@@ -205,7 +205,8 @@ public abstract class DatabaseAdapter {
 	 * @return The boolean value corresponding with the SQLite string value.
 	 */
 	public static boolean valueOfSQLiteBoolean(String value) {
-		return value.equals(SQLITE_TRUE);
+		// A boolean put in ContentValues is stored as 1 or 0.
+		return SQLITE_TRUE.equals(value) || "1".equals(value);
 	}
 
 	/**

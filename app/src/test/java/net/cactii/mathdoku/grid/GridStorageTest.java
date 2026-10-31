@@ -158,6 +158,24 @@ public class GridStorageTest {
 	}
 
 	@Test
+	public void hiddenOperatorGameIsNotDuplicatedWhenLoaded() {
+		Grid grid = new Grid();
+		assertTrue(grid.load(DEFINITION));
+		grid.setActive(true);
+		grid.getGridGeneratingParameters().mHideOperators = true;
+		assertTrue(grid.insertInDatabase());
+
+		Grid restored = new Grid();
+		assertTrue(restored.load(grid.getSolvingAttemptId()));
+
+		assertEquals(grid.getRowId(), restored.getRowId());
+		assertEquals(grid.getGridStatistics().mId,
+				restored.getGridStatistics().mId);
+		assertTrue(restored.getGridGeneratingParameters().mHideOperators);
+		assertEquals(DEFINITION, restored.toGridDefinitionString());
+	}
+
+	@Test
 	public void corruptSaveIsRejected() {
 		assertFalse(new Grid().load(insertGameFromRevision599("GRID:true")));
 	}

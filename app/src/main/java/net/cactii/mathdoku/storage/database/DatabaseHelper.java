@@ -180,6 +180,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 		GridDatabaseAdapter.upgrade(db, oldVersion, newVersion);
 		SolvingAttemptDatabaseAdapter.upgrade(db, oldVersion, newVersion);
 		StatisticsDatabaseAdapter.upgrade(db, oldVersion, newVersion);
+
+		if (oldVersion < 605 && newVersion >= 605) {
+			DuplicateGridMigration.run(db);
+		}
 	}
 
 	public static boolean hasChangedTableDefinitions() {

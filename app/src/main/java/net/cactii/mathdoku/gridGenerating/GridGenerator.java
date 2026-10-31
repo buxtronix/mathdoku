@@ -580,6 +580,10 @@ public class GridGenerator extends AsyncTask<Void, String, Void> {
 
 				// Determine a random cage which will start at this cell.
 				GridCage cage = selectRandomCageType(cell);
+				if (cage == null) {
+					// The generating process has been cancelled.
+					return false;
+				}
 
 				if (cage.mCells.size() == 1) {
 					countSingles++;

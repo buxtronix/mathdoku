@@ -30,6 +30,11 @@ public class Grid {
 	// the package revision number.
 	public static final String SAVE_GAME_GRID_LINE = "GRID";
 
+	// The largest cage made by the grid generator. The time needed to determine
+	// the permutations of a cage grows too fast to allow bigger cages in a
+	// definition from outside the app.
+	private static final int MAX_CELLS_IN_CAGE = 6;
+
 	// ************************************************************************
 	// Grid variables which are determined when generating the grid and which do
 	// not alter anymore.
@@ -1239,6 +1244,23 @@ public class Grid {
 	 *         otherwise.
 	 */
 	public boolean load(String definition) {
+		// The definition can come from a link outside the app, so anything
+		// can be expected.
+		boolean loaded;
+		try {
+			loaded = loadDefinition(definition);
+		} catch (NumberFormatException e) {
+			loaded = false;
+		} catch (IndexOutOfBoundsException e) {
+			loaded = false;
+		}
+		if (!loaded) {
+			initialize();
+		}
+		return loaded;
+	}
+
+	private boolean loadDefinition(String definition) {
 		// Be sure to start with an empty grid when load from a definition.
 		initialize();
 
@@ -1347,6 +1369,10 @@ public class Grid {
 			}
 			gridCage.mCells.add(gridCell);
 		}
+		if (mCells.size() != cellCount) {
+			// The cells contain other characters than digits.
+			return false;
+		}
 
 		// Finalize the grid cages which only can be done after the cell have
 		// been attached to the cages.
@@ -1356,7 +1382,8 @@ public class Grid {
 
 			// Get the cage
 			GridCage gridCage = mCages.get(i - ID_PART_FIRST_CAGE);
-			if (gridCage == null) {
+			if (gridCage == null || gridCage.mCells.isEmpty()
+					|| gridCage.mCells.size() > MAX_CELLS_IN_CAGE) {
 				return false;
 			}
 			gridCage.setCageResults(Integer.valueOf(cageElements[1]),

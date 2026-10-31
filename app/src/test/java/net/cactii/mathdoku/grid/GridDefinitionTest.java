@@ -105,6 +105,60 @@ public class GridDefinitionTest {
 		assertFalse(new Grid().load("1:00000101"));
 	}
 
+	@Test
+	public void cellsWithOtherTextAreRejected() {
+		assertFalse(new Grid().load(VISIBLE_OPERATORS.replace(
+				"00000101020203030405050604070706",
+				"000001010202030304050506040707xx")));
+	}
+
+	@Test
+	public void nonNumericComplexityIsRejected() {
+		assertFalse(new Grid().load("x" + VISIBLE_OPERATORS.substring(1)));
+	}
+
+	@Test
+	public void cellInUnknownCageIsRejected() {
+		assertFalse(new Grid().load(VISIBLE_OPERATORS.replace(
+				"00000101020203030405050604070706",
+				"00000101020203030405050604070799")));
+	}
+
+	@Test
+	public void incompleteCageIsRejected() {
+		assertFalse(new Grid().load(VISIBLE_OPERATORS.replace(":7,4,4",
+				":7,4")));
+	}
+
+	@Test
+	public void nonNumericCageIsRejected() {
+		assertFalse(new Grid().load(VISIBLE_OPERATORS.replace(":7,4,4",
+				":7,x,4")));
+	}
+
+	@Test
+	public void cageWithoutCellsIsRejected() {
+		assertFalse(new Grid().load(VISIBLE_OPERATORS + ":8,1,0"));
+	}
+
+	@Test(timeout = 10000)
+	public void cageLargerThanAnyGeneratedCageIsRejected() {
+		// The number of permutations grows too fast to solve such a cage.
+		StringBuilder cells = new StringBuilder();
+		for (int i = 0; i < 81; i++) {
+			cells.append("00");
+		}
+		assertFalse(new Grid().load("1:" + cells + ":0,10,1"));
+	}
+
+	@Test
+	public void gridIsEmptyAfterARejectedDefinition() {
+		Grid grid = new Grid();
+		assertFalse(grid.load(VISIBLE_OPERATORS.replace(":7,4,4", ":7,4")));
+		assertEquals(0, grid.mCells.size());
+		assertEquals(0, grid.mCages.size());
+	}
+
 	private static Uri shareUri(String definition, int hashCode) {
 		return Uri.parse("http://mathdoku.net/puzzle/2/" + definition + "/"
 				+ hashCode);
@@ -121,6 +175,13 @@ public class GridDefinitionTest {
 	public void shareUrlWithWrongHashIsRejected() {
 		assertNull(SharedPuzzle.getGridDefinitionFromUrl(shareUri(
 				VISIBLE_OPERATORS, VISIBLE_OPERATORS.hashCode() + 1)));
+	}
+
+	@Test
+	public void shareUrlWithNonNumericHashIsRejected() {
+		assertNull(SharedPuzzle.getGridDefinitionFromUrl(Uri
+				.parse("http://mathdoku.net/puzzle/2/" + VISIBLE_OPERATORS
+						+ "/notanumber")));
 	}
 
 	@Test

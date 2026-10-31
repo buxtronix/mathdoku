@@ -18,8 +18,8 @@ android {
         applicationId = namespace
         minSdk = minAndroidVersion
         targetSdk = androidVersion
-        versionCode = 604
-        versionName = "2.14"
+        versionCode = 605
+        versionName = "2.15"
     }
 
     buildFeatures {

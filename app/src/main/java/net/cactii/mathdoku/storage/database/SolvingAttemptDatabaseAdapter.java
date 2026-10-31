@@ -141,6 +141,23 @@ public class SolvingAttemptDatabaseAdapter extends DatabaseAdapter {
 	}
 
 	/**
+	 * Moves all solving attempts of a grid to another grid.
+	 * 
+	 * @param db
+	 *            The database in which the solving attempts are moved.
+	 * @param fromGridId
+	 *            The grid which has the solving attempts.
+	 * @param toGridId
+	 *            The grid which gets the solving attempts.
+	 */
+	protected static void moveToGrid(SQLiteDatabase db, int fromGridId,
+			int toGridId) {
+		ContentValues values = new ContentValues();
+		values.put(KEY_GRID_ID, toGridId);
+		db.update(TABLE, values, KEY_GRID_ID + " = " + fromGridId, null);
+	}
+
+	/**
 	 * Inserts a new solving attempt record for a grid into the database.
 	 * 
 	 * @param grid

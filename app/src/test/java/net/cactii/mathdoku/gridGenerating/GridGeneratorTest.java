@@ -13,6 +13,7 @@ import net.cactii.mathdoku.grid.Grid;
 import net.cactii.mathdoku.grid.GridCage;
 import net.cactii.mathdoku.grid.GridCell;
 import net.cactii.mathdoku.gridGenerating.GridGenerator.PuzzleComplexity;
+import net.cactii.mathdoku.util.Random;
 
 import org.junit.After;
 import org.junit.Before;
@@ -156,6 +157,37 @@ public class GridGeneratorTest {
 			assertValidPuzzle(new SeededGenerator(3000L + i, 5, true,
 					complexities[i]).generate());
 		}
+	}
+
+	/**
+	 * Cancels the generator as soon as it chooses an operator, so that it is
+	 * cancelled in the middle of creating the cages.
+	 */
+	private static class CancelledWhileCreatingCages extends SeededGenerator {
+		CancelledWhileCreatingCages() throws Exception {
+			super(1L, 6, false, PuzzleComplexity.NORMAL);
+		}
+
+		@Override
+		protected void handleNewAttemptStarted(int attemptCount) {
+			final Random random = mRandom;
+			mRandom = new Random(1L) {
+				@Override
+				public int nextInt(int n) {
+					if (n >= 60) {
+						cancel(true);
+					}
+					return random.nextInt(n);
+				}
+			};
+		}
+	}
+
+	@Test
+	public void cancellingWhileCreatingCagesDoesNotCrash() throws Exception {
+		SeededGenerator generator = new CancelledWhileCreatingCages();
+		generator.generate();
+		assertTrue(generator.isCancelled());
 	}
 
 	@Test

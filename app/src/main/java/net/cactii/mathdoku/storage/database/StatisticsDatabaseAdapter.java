@@ -184,6 +184,70 @@ public class StatisticsDatabaseAdapter extends DatabaseAdapter {
 	}
 
 	/**
+	 * Moves the statistics of a duplicate grid to the original grid. The empty
+	 * statistics of the original grid are replaced by those of the duplicate.
+	 * 
+	 * @param db
+	 *            The database in which the statistics are merged.
+	 * @param duplicateGridId
+	 *            The grid which has the statistics.
+	 * @param gridId
+	 *            The grid which gets the statistics.
+	 */
+	protected static void mergeGrid(SQLiteDatabase db, int duplicateGridId,
+			int gridId) {
+		ContentValues moved = new ContentValues();
+		moved.put(KEY_GRID_ID, -gridId);
+		int count = db.update(TABLE, moved, KEY_GRID_ID + " = "
+				+ duplicateGridId, null);
+		if (count > 0) {
+			db.delete(TABLE, KEY_GRID_ID + " = " + gridId + " AND "
+					+ KEY_ELAPSED_TIME + " = 0 AND " + KEY_CELLS_FILLED
+					+ " = 0", null);
+		}
+		ContentValues merged = new ContentValues();
+		merged.put(KEY_GRID_ID, gridId);
+		db.update(TABLE, merged, KEY_GRID_ID + " = " + (-gridId), null);
+
+		renumberReplays(db, gridId);
+	}
+
+	/**
+	 * Numbers the statistics of a grid in order of creation, and includes the
+	 * latest finished one in the statistics. If none is finished, the latest
+	 * one is included.
+	 */
+	private static void renumberReplays(SQLiteDatabase db, int gridId) {
+		Cursor cursor = db.query(TABLE, new String[] { KEY_ROWID,
+				KEY_FINISHED }, KEY_GRID_ID + " = " + gridId, null, null, null,
+				KEY_ROWID);
+		try {
+			int included = -1;
+			boolean finishedFound = false;
+			while (cursor.moveToNext()) {
+				boolean finished = Boolean.parseBoolean(cursor.getString(1));
+				if (finished || !finishedFound) {
+					included = cursor.getInt(0);
+					finishedFound = finished;
+				}
+			}
+
+			int replay = 0;
+			cursor.moveToPosition(-1);
+			while (cursor.moveToNext()) {
+				int id = cursor.getInt(0);
+				ContentValues values = new ContentValues();
+				values.put(KEY_REPLAY, replay++);
+				values.put(KEY_INCLUDE_IN_STATISTICS,
+						toSQLiteBoolean(id == included));
+				db.update(TABLE, values, KEY_ROWID + " = " + id, null);
+			}
+		} finally {
+			cursor.close();
+		}
+	}
+
+	/**
 	 * Inserts a new statistics record for a grid into the database.
 	 * 
 	 * @param grid
