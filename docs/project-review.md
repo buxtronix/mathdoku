@@ -226,13 +226,16 @@ still names a removed runner.
 
 ### Medium
 
-**M1. Cancelling generation can crash the app.** `selectRandomCageType` returns null when
+**M1. Cancelling generation can crash the app.** Fixed for 605; a cancel during solving is still
+only noticed when the solver returns. Original finding: `selectRandomCageType` returns null when
 cancelled (`GridGenerator.java:663`), but `createCages` dereferences the result at once
 (`:584`). The user cancels with the back button, and an exception in `doInBackground` ends the process.
 The window is limited to cage creation. `DLX.search` has no cancellation check, so a cancel during
 solving is only noticed when it returns. **Read.**
 
-**M2. Malformed share links can crash the app.** `SharedPuzzleActivity` is exported and handles
+**M2. Malformed share links can crash the app.** Fixed for 605, including a limit of 6 cells per
+cage because a huge cage would hang the solver. The solver still runs on the UI thread. Original
+finding: `SharedPuzzleActivity` is exported and handles
 external URLs, but parsing is unguarded. Non-numeric hash or complexity fields throw
 `NumberFormatException` (`SharedPuzzle.java:194`, `Grid.java:1283`). A cage ID with no matching cage
 throws `IndexOutOfBoundsException` (`Grid.java:1344`; the null check below it can never fire).
@@ -265,7 +268,15 @@ with no permission and serves device info, preferences and screenshots from the 
 any installed app that asks, if a feedback file exists. Its comment acknowledges this. Use
 `androidx.core.content.FileProvider` with temporary URI grants.
 
-**M8. Hidden-operator games are duplicated, and never count as solved.** Confirmed on a device
+**M9. Finished replays can update the wrong statistics row.** Not fixed. `Grid.save` passes a
+solving attempt id to `updateSolvingAttemptToBeIncludedInStatistics`, which compares it with
+`statistics._id` (`StatisticsDatabaseAdapter.java:818`). This only works while the two ids happen to
+match. M8 made them differ, and they stay different in databases that have been through it, so a
+finished replay may not become the counted attempt. **Read**, not reproduced.
+
+**M8. Hidden-operator games are duplicated, and never count as solved.** Fixed for 605, including
+a migration which merges existing duplicates. Tested on a device from a real 604 game through to
+solved; see the [journal](journal.md). Original finding, confirmed on a device
 in both 2.12 and the 604 source. `GridDatabaseAdapter.insert` stores `hide_operators` from a
 boolean, so SQLite holds `1` or `0`. `valueOfSQLiteBoolean` then compares it with `"true"`
 (`DatabaseAdapter.java:208`), so it always reads as false. The next `loadStatistics` builds a
@@ -336,7 +347,7 @@ Holo themes, and AChartEngine, which is no longer maintained.
 2. **Check the outside world.** Play Console policy status for 604.
 3. **Add a safety net.** Unit tests for the solver, cage arithmetic, generator determinism (seed
    to puzzle) and round trips of definitions and storage strings.
-4. **Fix the small bugs:** M8, M1, M2, M3 and the BugSense removal.
+4. **Fix the small bugs:** M8, M1 and M2 are done. M9, M3 and the BugSense removal remain.
 5. **Modernise for API 36.** Confirmed as a main goal by the maintainer. Migrate to AndroidX, then
    raise the target and handle insets and back. This is the largest item, and each step should be
    tested on a device.

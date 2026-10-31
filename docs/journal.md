@@ -9,6 +9,29 @@ was done, what was decided and what is still open.
 - [2024 release history](release-history-2024.md): timeline of 600 to 604, the data wipe and the target change.
 - [Testing](testing.md): how to run the tests, what they cover, and device testing.
 
+## 2026-10-31: Hidden-operator and crash fixes
+
+**Done** (on local branch `fix-hidden-operators-and-crashes`, not yet committed or released)
+
+- Fixed M8: `hide_operators` is now read correctly, and a new `DuplicateGridMigration` merges
+  existing duplicates when upgrading to 605. Fixing the read alone would have lost progress,
+  because the app would go back to the empty statistics rows.
+- Fixed M1 (cancelling generation) and M2 (malformed share links).
+- Set version 605 / 2.15, which the migration needs. Added 17 tests, written first and seen to fail.
+
+**Verified on the Pixel 5**
+
+- A hidden-operator game started in a real 604 build produced the duplicate grid. After updating
+  to 605 there was one grid and one statistics row, and the timer carried on.
+- The game was finished under 605 and counted as solved. A cold restart made no new duplicate.
+- Four malformed share links showed the invalid link dialog, and a valid one opened its preview.
+  There were no crashes. The test app was removed afterwards.
+
+**Learned**
+
+- M9: finished replays compare a solving attempt id with a statistics id. Found by reading, not fixed.
+- The migration can rescue existing rows, but games already wiped in 2024 cannot be recovered.
+
 ## 2026-10-31: Build modernised and unit tests added
 
 **Done** (committed on local branch `build-and-tests`; the maintainer asked that nothing is pushed

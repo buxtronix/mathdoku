@@ -6,7 +6,7 @@
 ./gradlew testDebugUnitTest
 ```
 
-The 34 tests take about 15 seconds and run on the JVM with
+The 51 tests take about 15 seconds and run on the JVM with
 [Robolectric](https://robolectric.org/), which provides working Android classes and real SQLite.
 Plain JUnit is not enough, because `Grid` and `GridCell` build `Paint` objects and use the
 database. `TestEnvironment` creates the singletons that the app normally sets up in
@@ -18,6 +18,7 @@ database. `TestEnvironment` creates the singletons that the app normally sets up
 | `GridDefinitionTest` | Solver, grid definitions, rejected definitions, share URLs |
 | `GridGeneratorTest` | Puzzle validity at every size and difficulty, and seed reproducibility |
 | `GridStorageTest` | Restoring a real game saved by revision 599, its undo history, save round trips |
+| `DuplicateGridMigrationTest` | Merging duplicate hidden-operator grids in the 605 upgrade |
 
 ### Reference data
 
@@ -48,12 +49,12 @@ Each of these deliberate bugs was made in a scratch copy, and each one was caugh
 | Subtraction permutations wrong | 6 tests failed |
 | Two cell fields swapped when loading a save | 3 tests failed |
 | Undo pencil marks altered when loading a save | 2 tests failed |
+| Cage size limit removed from definitions | Test never finished |
 
 ### Not covered
 
-- **M8, the hidden-operator bug.** The storage tests pass despite it, and it needs a test
-  alongside its fix. M1 and M2 are not covered either.
-- User interface, statistics queries and charts, and the upgrade path (`GameFileConverter`).
+- User interface, statistics queries and charts, and `GameFileConverter`.
+- M3 and M9, which are not fixed yet.
 
 ## Device testing
 
