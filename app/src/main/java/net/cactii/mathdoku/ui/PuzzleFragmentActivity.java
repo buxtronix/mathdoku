@@ -33,10 +33,10 @@ import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.v4.app.ActionBarDrawerToggle;
-import android.support.v4.app.FragmentManager;
-import android.support.v4.app.FragmentTransaction;
-import android.support.v4.widget.DrawerLayout;
+import androidx.legacy.app.ActionBarDrawerToggle;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
+import androidx.drawerlayout.widget.DrawerLayout;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -97,7 +97,7 @@ public class PuzzleFragmentActivity extends AppFragmentActivity implements
 	// Request code
 	private final static int REQUEST_ARCHIVE = 1;
 
-	// When using the support package, onActivityResult is called before
+	// When using fragments, onActivityResult is called before
 	// onResume. As a result fragment can not be manipulated in the
 	// onActivityResult. If following variable contains a value >=0 the solving
 	// attempt with this specific number should be replayed in the onResume
@@ -1138,6 +1138,10 @@ public class PuzzleFragmentActivity extends AppFragmentActivity implements
 
 		// Set up the navigation drawer.
 		mDrawerLayout = (DrawerLayout) findViewById(R.id.puzzle_activity_drawer_layout);
+		if (mActionBarDrawerToggle != null) {
+			// This method runs again when the archive or statistics unlock.
+			mDrawerLayout.removeDrawerListener(mActionBarDrawerToggle);
+		}
 		mActionBarDrawerToggle = new ActionBarDrawerToggle(this, mDrawerLayout,
 				R.drawable.ic_drawer, R.string.navigation_drawer_open,
 				R.string.navigation_drawer_close) {
@@ -1146,7 +1150,7 @@ public class PuzzleFragmentActivity extends AppFragmentActivity implements
 			 * (non-Javadoc)
 			 *
 			 * @see
-			 * android.support.v4.app.ActionBarDrawerToggle#onDrawerClosed(android
+			 * androidx.legacy.app.ActionBarDrawerToggle#onDrawerClosed(android
 			 * .view.View)
 			 */
 			@Override
@@ -1163,7 +1167,7 @@ public class PuzzleFragmentActivity extends AppFragmentActivity implements
 			 * (non-Javadoc)
 			 *
 			 * @see
-			 * android.support.v4.app.ActionBarDrawerToggle#onDrawerOpened(android
+			 * androidx.legacy.app.ActionBarDrawerToggle#onDrawerOpened(android
 			 * .view.View)
 			 */
 			@Override
@@ -1177,7 +1181,7 @@ public class PuzzleFragmentActivity extends AppFragmentActivity implements
 		};
 
 		// Set the drawer toggle as the DrawerListener
-		mDrawerLayout.setDrawerListener(mActionBarDrawerToggle);
+		mDrawerLayout.addDrawerListener(mActionBarDrawerToggle);
 
 		// Get list view for drawer
 		mDrawerListView = (ListView) findViewById(R.id.left_drawer);

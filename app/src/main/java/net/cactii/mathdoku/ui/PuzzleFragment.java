@@ -33,7 +33,7 @@ import android.content.SharedPreferences;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.v4.app.FragmentActivity;
+import androidx.fragment.app.FragmentActivity;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -59,7 +59,7 @@ import android.widget.Toast;
  * @author Paul
  * 
  */
-public class PuzzleFragment extends android.support.v4.app.Fragment implements
+public class PuzzleFragment extends androidx.fragment.app.Fragment implements
 		OnSharedPreferenceChangeListener, OnCreateContextMenuListener,
 		GridPlayerView.OnInputModeChangedListener {
 	public final static String TAG = "MathDoku.PuzzleFragment";

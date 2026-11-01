@@ -7,10 +7,10 @@ import net.cactii.mathdoku.storage.database.GridDatabaseAdapter;
 import net.cactii.mathdoku.storage.database.GridDatabaseAdapter.SizeFilter;
 import net.cactii.mathdoku.storage.database.GridDatabaseAdapter.StatusFilter;
 import android.os.Bundle;
-import android.support.v4.app.FragmentStatePagerAdapter;
+import androidx.fragment.app.FragmentStatePagerAdapter;
 
 /**
- * A {@link android.support.v4.app.FragmentStatePagerAdapter} that returns a
+ * A {@link androidx.fragment.app.FragmentStatePagerAdapter} that returns a
  * fragment representing an object in the collection.
  */
 public class ArchiveFragmentStatePagerAdapter extends FragmentStatePagerAdapter {
@@ -36,7 +36,7 @@ public class ArchiveFragmentStatePagerAdapter extends FragmentStatePagerAdapter 
 	private static String mLabelPuzzleNumber;
 
 	public ArchiveFragmentStatePagerAdapter(
-			android.support.v4.app.FragmentManager fragmentManager,
+			androidx.fragment.app.FragmentManager fragmentManager,
 			ArchiveFragmentActivity archiveFragmentActivity) {
 		super(fragmentManager);
 
@@ -55,8 +55,8 @@ public class ArchiveFragmentStatePagerAdapter extends FragmentStatePagerAdapter 
 	}
 
 	@Override
-	public android.support.v4.app.Fragment getItem(int i) {
-		android.support.v4.app.Fragment fragment = new ArchiveFragment();
+	public androidx.fragment.app.Fragment getItem(int i) {
+		androidx.fragment.app.Fragment fragment = new ArchiveFragment();
 		Bundle args = new Bundle();
 		args.putInt(
 				ArchiveFragment.BUNDLE_KEY_SOLVING_ATTEMPT_ID,

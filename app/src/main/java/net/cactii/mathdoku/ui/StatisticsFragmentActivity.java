@@ -8,9 +8,9 @@ import android.app.FragmentTransaction;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
-import android.support.v4.app.NavUtils;
-import android.support.v4.app.TaskStackBuilder;
-import android.support.v4.view.ViewPager;
+import androidx.core.app.NavUtils;
+import androidx.core.app.TaskStackBuilder;
+import androidx.viewpager.widget.ViewPager;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -20,9 +20,9 @@ public class StatisticsFragmentActivity extends AppFragmentActivity implements
 		ActionBar.TabListener {
 
 	/**
-	 * The {@link android.support.v4.view.PagerAdapter} that will provide
+	 * The {@link androidx.viewpager.widget.PagerAdapter} that will provide
 	 * fragments for each of the statistics fragments. A
-	 * {@link android.support.v4.app.FragmentPagerAdapter} derivative is used,
+	 * {@link androidx.fragment.app.FragmentPagerAdapter} derivative is used,
 	 * which will keep every loaded fragment in memory.
 	 */
 	StatisticsFragmentPagerAdapter mStatisticsFragmentPagerAdapter;

@@ -71,6 +71,16 @@ tasks.withType<Test>().configureEach {
 dependencies {
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
+    // Newer versions of these need a higher compileSdk.
+    implementation("androidx.core:core:1.13.1")
+    implementation("androidx.fragment:fragment:1.8.5")
+    implementation("androidx.viewpager:viewpager:1.0.0")
+    implementation("androidx.drawerlayout:drawerlayout:1.2.0")
+    implementation("androidx.legacy:legacy-support-core-ui:1.0.0")
+
+    // AndroidX brings in two versions of the Kotlin libraries otherwise.
+    implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
 }

@@ -8,7 +8,7 @@ import net.cactii.mathdoku.util.Util;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import android.os.Bundle;
-import android.support.v4.app.FragmentActivity;
+import androidx.fragment.app.FragmentActivity;
 import android.view.WindowManager;
 
 public class AppFragmentActivity extends FragmentActivity implements
