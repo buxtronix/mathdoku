@@ -8,7 +8,7 @@ android {
     namespace = "net.cactii.mathdoku"
 
     val minAndroidVersion = 25
-    val androidVersion = 34
+    val androidVersion = 36
 
     compileSdk = androidVersion
     // https://developer.android.com/studio/releases/build-tools
@@ -73,6 +73,7 @@ dependencies {
 
     // Newer versions of these need a higher compileSdk.
     implementation("androidx.core:core:1.13.1")
+    implementation("androidx.activity:activity:1.9.3")
     implementation("androidx.fragment:fragment:1.8.5")
     implementation("androidx.viewpager:viewpager:1.0.0")
     implementation("androidx.drawerlayout:drawerlayout:1.2.0")

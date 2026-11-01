@@ -76,6 +76,8 @@ To install a 2013 build, see the method in the [release history](release-history
 - To test killing the app, press Home, run `am kill`, and return through Recents. Starting the
   app with `monkey` opens a new puzzle screen on top instead of resuming.
 - The debug menu's "Unlock Archive + stats" takes effect after the next launch.
-- With the on-screen digit buttons showing, Back leaves the app. It only undoes when they are hidden.
+- Back only undoes on screens under 360dp wide, in the default layout which has no undo button. To
+  test it on a phone, use `wm density 520` on the Pixel 5, and `wm density reset` afterwards.
+- Swipe-only mode runs the animated hint strip, and `uiautomator dump` returns nothing while it moves.
 - Screenshots of the PIN screen come back empty, and generating a puzzle is often too quick to
   rotate during it. A scratch build with a `Thread.sleep` in the generator makes that repeatable.

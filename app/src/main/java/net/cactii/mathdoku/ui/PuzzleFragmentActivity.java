@@ -33,6 +33,7 @@ import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
+import androidx.activity.OnBackPressedCallback;
 import androidx.legacy.app.ActionBarDrawerToggle;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
@@ -109,6 +110,7 @@ public class PuzzleFragmentActivity extends AppFragmentActivity implements
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.puzzle_activity_fragment);
+		addBackHandler();
 
 		// Check if database is consistent.
 		if (DevelopmentHelper.mMode == Mode.DEVELOPMENT) {
@@ -193,25 +195,37 @@ public class PuzzleFragmentActivity extends AppFragmentActivity implements
 		super.onResume();
 	}
 
-	/*
-	 * Override back button to act as an undo button.
+	/**
+	 * Handles the back button. It closes the navigation drawer, or else acts
+	 * as an undo button.
 	 */
-	@Override
-	public void onBackPressed() {
-		if (mPuzzleFragment != null && mPuzzleFragment.mGrid != null &&
-				mPuzzleFragment.isActive() &&
-				mPuzzleFragment.mClearUndo.getVisibility() != View.VISIBLE &&
-				mPuzzleFragment.mDigitU == null) {
-			if (mPuzzleFragment.mGrid.undoLastMove()) {
-				mPuzzleFragment.mGridPlayerView.invalidate();
-				invalidateOptionsMenu();
-				if (mPuzzleFragment.mMathDokuPreferences.increaseUndoCounter() < 4) {
-					Toast.makeText(mPuzzleFragment.getActivity().getApplicationContext(), "Undo.", Toast.LENGTH_SHORT).show();
-				}
-			}
-		} else {
-			super.onBackPressed();
-		}
+	private void addBackHandler() {
+		getOnBackPressedDispatcher().addCallback(this,
+				new OnBackPressedCallback(true) {
+					@Override
+					public void handleOnBackPressed() {
+						if (mDrawerLayout != null && mDrawerListView != null
+								&& mDrawerLayout.isDrawerOpen(mDrawerListView)) {
+							mDrawerLayout.closeDrawer(mDrawerListView);
+						} else if (mPuzzleFragment != null && mPuzzleFragment.mGrid != null &&
+								mPuzzleFragment.isActive() &&
+								mPuzzleFragment.mClearUndo.getVisibility() != View.VISIBLE &&
+								mPuzzleFragment.mDigitU == null) {
+							if (mPuzzleFragment.mGrid.undoLastMove()) {
+								mPuzzleFragment.mGridPlayerView.invalidate();
+								invalidateOptionsMenu();
+								if (mPuzzleFragment.mMathDokuPreferences.increaseUndoCounter() < 4) {
+									Toast.makeText(mPuzzleFragment.getActivity().getApplicationContext(), "Undo.", Toast.LENGTH_SHORT).show();
+								}
+							}
+						} else {
+							// Let the system handle it.
+							setEnabled(false);
+							getOnBackPressedDispatcher().onBackPressed();
+							setEnabled(true);
+						}
+					}
+				});
 	}
 
 	@Override
@@ -717,6 +731,7 @@ public class PuzzleFragmentActivity extends AppFragmentActivity implements
 		final ActionBar actionBar = getActionBar();
 		if (force) {
 			actionBar.show();
+			WindowInsetsPadding.update(this);
 			return;
 		}
 		DisplayMetrics metrics = new DisplayMetrics();
@@ -731,6 +746,7 @@ public class PuzzleFragmentActivity extends AppFragmentActivity implements
 				actionBar.show();
 				setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR);
 			}
+			WindowInsetsPadding.update(this);
 		}
 	}
 

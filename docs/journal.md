@@ -9,6 +9,33 @@ was done, what was decided and what is still open.
 - [2024 release history](release-history-2024.md): timeline of 600 to 604, the data wipe and the target change.
 - [Testing](testing.md): how to run the tests, what they cover, and device testing.
 
+## 2026-11-01: Targeting API 36
+
+On local branch `api-36`, not yet committed.
+
+**Done**
+
+- Raised compile and target SDK to 36. It built with no code changes, so problems only show at
+  runtime on Android 15 or later. Platform 36 was installed automatically by Gradle.
+- At target 36 the content started at the top of the screen and ran under the action bar. New
+  `WindowInsetsPadding`, used by both base activities, fixes every screen. It only runs on Android 15+,
+  and the insets it receives already include the action bar.
+- Moved Back from `onBackPressed`, which is not called at target 36, to `OnBackPressedCallback`.
+  It also closes the drawer, which relied on a key event that no longer arrives.
+
+**Verified on the Pixel 10 (Android 17)**, with no crashes: finished game view, drawer, Back with the
+drawer open, Statistics, Statistics settings, Archive, new game dialog, and landscape.
+
+**Verified on the Pixel 5 (Android 14)**, with no crashes: at target 36 the layout is unchanged, with
+no doubled gap. Back undid a real move at a narrow-screen density, and left the app in swipe-only
+mode, as the condition intends.
+
+**Not yet tested**
+
+- Playing a game at target 36 on the Pixel 10, which was left to the maintainer to avoid changing
+  their games.
+- The predictive back gesture itself. Testing used key events.
+
 ## 2026-11-01: AndroidX migration
 
 Merged into local `master`. Not pushed. Also run on the Pixel 10 (Android 17) by the maintainer, who

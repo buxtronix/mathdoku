@@ -32,6 +32,7 @@ public class AppFragmentActivity extends FragmentActivity implements
 
 		setFullScreenWindowFlag();
 		setKeepScreenOnWindowFlag();
+		WindowInsetsPadding.apply(this);
 	};
 
 	@Override

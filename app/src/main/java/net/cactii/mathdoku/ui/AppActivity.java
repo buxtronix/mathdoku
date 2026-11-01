@@ -40,6 +40,7 @@ public class AppActivity extends Activity implements
 
 		setFullScreenWindowFlag();
 		setKeepScreenOnWindowFlag();
+		WindowInsetsPadding.apply(this);
 
 		// Set up the action bar.
 		final ActionBar actionBar = getActionBar();

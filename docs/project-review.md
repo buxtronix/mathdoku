@@ -100,7 +100,8 @@ The largest classes are `Grid` (1,431 lines), `PuzzleFragment` (1,303), `PuzzleF
 - `SharedPuzzleActivity` previews a puzzle from a share link.
 
 Statistics unlock after the first finished game, and the archive after five solved games.
-The back button acts as undo during play (`PuzzleFragmentActivity.java:200`).
+Back acts as undo only on screens under 360dp wide with digit buttons showing, because that layout
+has no undo button. Everywhere else it leaves the screen as normal.
 
 ### Puzzle generation
 
@@ -348,7 +349,7 @@ Holo themes, and AChartEngine, which is no longer maintained.
    to puzzle) and round trips of definitions and storage strings.
 4. **Fix the small bugs:** M8, M9, M1, M2 and the BugSense removal are done. M3 remains.
 5. **Modernise for API 36.** Confirmed as a main goal by the maintainer. The AndroidX migration is
-   done. Next, raise the target and handle insets and back. This is the largest item, and each step
+   done, and the target, insets and back work is in progress on `api-36`. This is the largest item, and each step
    should be tested on a device.
 6. **Tidy up as needed.** Replace `AsyncTask`, the provider and the chart library, turn on R8, and
    separate the schema version from versionCode.
