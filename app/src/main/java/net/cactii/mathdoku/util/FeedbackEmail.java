@@ -254,7 +254,7 @@ public class FeedbackEmail {
 		// Create a screen dump before showing the alert.
 		final Screendump screendump = new Screendump(mActivity);
 		screendump.save(mActivity.getWindow().getDecorView(),
-				FileProvider.SCREENDUMP_FILE_NAME);
+				SharedFiles.SCREENDUMP_FILE_NAME);
 
 		// Get view and put relevant information into the view.
 		LayoutInflater li = LayoutInflater.from(mActivity);
@@ -300,14 +300,15 @@ public class FeedbackEmail {
 										mActivity.getResources().getString(
 												R.string.feedback_email_body));
 
-								if (createLogFile(FileProvider.FEEDBACK_LOG_FILE_NAME)) {
+								if (createLogFile(SharedFiles.FEEDBACK_LOG_FILE_NAME)) {
 									ArrayList<Uri> uris = new ArrayList<Uri>();
-									uris.add(FileProvider
-											.getUri(FileProvider.FEEDBACK_LOG_FILE_NAME));
-									uris.add(FileProvider
-											.getUri(FileProvider.SCREENDUMP_FILE_NAME));
+									uris.add(SharedFiles.getUri(mActivity,
+							SharedFiles.FEEDBACK_LOG_FILE_NAME));
+									uris.add(SharedFiles.getUri(mActivity,
+							SharedFiles.SCREENDUMP_FILE_NAME));
 									i.putParcelableArrayListExtra(
 											Intent.EXTRA_STREAM, uris);
+									i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 								}
 								try {
 									mActivity.startActivity(Intent

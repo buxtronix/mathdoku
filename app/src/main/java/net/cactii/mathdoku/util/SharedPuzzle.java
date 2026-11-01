@@ -83,6 +83,7 @@ public class SharedPuzzle {
 			// Store attachments uris
 			if (mUris != null && mUris.size() > 0) {
 				intent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, mUris);
+				intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 			}
 
 			// Start activity choosers
@@ -129,23 +130,23 @@ public class SharedPuzzle {
 			if (screendump
 					.save(view
 							.findViewWithTag(ArchiveFragment.AVOIDABLE_MOVES_CHART_TAG_ID),
-							FileProvider.AVOIDABLE_MOVES_CHART_FILE_NAME)) {
+							SharedFiles.AVOIDABLE_MOVES_CHART_FILE_NAME)) {
 				if (mUris == null) {
 					mUris = new ArrayList<Uri>();
 				}
-				mUris.add(FileProvider
-						.getUri(FileProvider.AVOIDABLE_MOVES_CHART_FILE_NAME));
+				mUris.add(SharedFiles.getUri(mContext,
+							SharedFiles.AVOIDABLE_MOVES_CHART_FILE_NAME));
 			}
 
 			// Check if cheats chart can be found
 			if (screendump.save(
 					view.findViewWithTag(ArchiveFragment.CHEATS_CHART_TAG_ID),
-					FileProvider.CHEATS_CHART_FILE_NAME)) {
+					SharedFiles.CHEATS_CHART_FILE_NAME)) {
 				if (mUris == null) {
 					mUris = new ArrayList<Uri>();
 				}
-				mUris.add(FileProvider
-						.getUri(FileProvider.CHEATS_CHART_FILE_NAME));
+				mUris.add(SharedFiles.getUri(mContext,
+							SharedFiles.CHEATS_CHART_FILE_NAME));
 			}
 		}
 
