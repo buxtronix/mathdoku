@@ -6,7 +6,7 @@
 ./gradlew testDebugUnitTest
 ```
 
-The 56 tests take about 15 seconds and run on the JVM with
+The 57 tests take about 15 seconds and run on the JVM with
 [Robolectric](https://robolectric.org/), which provides working Android classes and real SQLite.
 Plain JUnit is not enough, because `Grid` and `GridCell` build `Paint` objects and use the
 database. `TestEnvironment` creates the singletons that the app normally sets up in
@@ -68,6 +68,11 @@ have a second profile. Never touch the Pixel 10's work profile.
 | Pixel 10, wireless | `adb-55201FDCR007PE-6L0b3K._adb-tls-connect._tcp` | 17 (API 37) | Edge-to-edge and predictive back |
 
 To install a 2013 build, see the method in the [release history](release-history-2024.md).
+
+### Testing R8
+
+R8 only runs on release builds, so test one on a device. To reach the debug menu in a shrunk build,
+use a scratch copy with `isDebuggable = true` in the release block, and sign it with the debug key.
 
 ### Tips for scripted runs
 

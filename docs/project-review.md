@@ -264,7 +264,8 @@ development and internal testing. Migrations would be safer on an explicit schem
 The maintainer still owns both domains, so this can be fixed with an `https` filter, `autoVerify`
 and a Digital Asset Links file on `mathdoku.net`.
 
-**M7. An exported provider exposes feedback files to all apps.** `util/FileProvider` is exported
+**M7. An exported provider exposes feedback files to all apps.** Fixed for 605. Original finding:
+`util/FileProvider` is exported
 with no permission and serves device info, preferences and screenshots from the files directory to
 any installed app that asks, if a feedback file exists. Its comment acknowledges this. Use
 `androidx.core.content.FileProvider` with temporary URI grants.
@@ -351,8 +352,8 @@ Holo themes, and AChartEngine, which is no longer maintained.
 5. **Modernise for API 36.** Confirmed as a main goal by the maintainer. The AndroidX migration is
    done, and the target, insets and back work is in progress on `api-36`. This is the largest item, and each step
    should be tested on a device.
-6. **Tidy up as needed.** Replace `AsyncTask`, the provider and the chart library, turn on R8, and
-   separate the schema version from versionCode.
+6. **Tidy up as needed.** Replace `AsyncTask` and the chart library, and separate the schema version
+   from versionCode. The provider and R8 are done.
 
 ## Open questions for the maintainer
 

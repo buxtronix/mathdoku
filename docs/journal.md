@@ -8,10 +8,32 @@ was done, what was decided and what is still open.
 - [Project review](project-review.md): architecture, findings and recommended order of work.
 - [2024 release history](release-history-2024.md): timeline of 600 to 604, the data wipe and the target change.
 - [Testing](testing.md): how to run the tests, what they cover, and device testing.
+- [Release checklist](release.md): what to do before and during a Play release.
+
+## 2026-11-01: Release preparation
+
+Merged into local `master`. Not pushed. See the [release checklist](release.md).
+
+**Done**
+
+- Turned on R8 and resource shrinking, with names kept. The release APK went from 2.3 MB to 0.56 MB.
+- Replaced the exported `FileProvider` with the AndroidX provider and per-share read grants (M7).
+- Added a manifest `<queries>` entry. Without it, Send feedback silently did nothing at target 30 or
+  later, which probably includes the shipped 604.
+
+**Found by testing**
+
+- R8 stripped AChartEngine classes that it creates by reflection, so Statistics crashed. All unit
+  tests still passed. AChartEngine is now kept whole.
+
+**Verified on the Pixel 5 (Android 14)** using R8 builds, with no crashes after that fix: all three
+Settings screens, Archive, Statistics with rotation, share action, share links, and the production
+build. Send feedback reached Gmail with both attachments, and the draft was discarded unsent. A
+shell read of the provider was refused.
 
 ## 2026-11-01: Targeting API 36
 
-On local branch `api-36`, not yet committed.
+Merged into local `master`. Not pushed. The maintainer played it on the Pixel 10 and it looked good.
 
 **Done**
 
