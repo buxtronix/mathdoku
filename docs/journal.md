@@ -9,6 +9,39 @@ was done, what was decided and what is still open.
 - [2024 release history](release-history-2024.md): timeline of 600 to 604, the data wipe and the target change.
 - [Testing](testing.md): how to run the tests, what they cover, and device testing.
 
+## 2026-11-01: AndroidX migration
+
+Merged into local `master`. Not pushed. Also run on the Pixel 10 (Android 17) by the maintainer, who
+reported it looks good.
+
+**Done**
+
+- Replaced `android-support-v4.jar` with pinned AndroidX libraries chosen for compileSdk 34.
+  Jetifier is not needed, because AChartEngine does not use the support library.
+- `addDrawerListener` adds rather than replaces, so `setNavigationDrawer` now removes the old
+  toggle first.
+- Added the Kotlin BOM to resolve a duplicate class conflict from AndroidX.
+
+**Verified on the Pixel 5 (Android 14)**, with no crashes:
+
+- A game in both orientations, and rotating during and cancelling during a deliberately slowed
+  generation.
+- Drawer, Statistics and its tabs, Archive pager, both in both orientations, and replay from the
+  Archive.
+- Statistics settings, and Up navigation.
+- Returning after the app was killed, on the game, Archive and Statistics screens.
+- The production build: starts, generates a game, and has no developer menu.
+
+**Not yet tested**
+
+- Anything on Android 17, and the behaviour at target 36.
+- The Puzzle and Archive settings screens, share links and sharing, and Back as undo with the digit
+  buttons hidden, on the AndroidX build.
+
+**Learned**
+
+- The APK grew from about 0.6 MB to 2.3 MB. Turning on R8 should win most of that back.
+
 ## 2026-10-31: BugSense removed
 
 Merged into local `master` with the build, test and fix work. Not pushed.

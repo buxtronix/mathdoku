@@ -68,3 +68,14 @@ have a second profile. Never touch the Pixel 10's work profile.
 | Pixel 10, wireless | `adb-55201FDCR007PE-6L0b3K._adb-tls-connect._tcp` | 17 (API 37) | Edge-to-edge and predictive back |
 
 To install a 2013 build, see the method in the [release history](release-history-2024.md).
+
+### Tips for scripted runs
+
+- Unit tests do not reach activities, fragments, the drawer or the pagers, so changes there need
+  a device run. Test rotation and process death as well as normal use.
+- To test killing the app, press Home, run `am kill`, and return through Recents. Starting the
+  app with `monkey` opens a new puzzle screen on top instead of resuming.
+- The debug menu's "Unlock Archive + stats" takes effect after the next launch.
+- With the on-screen digit buttons showing, Back leaves the app. It only undoes when they are hidden.
+- Screenshots of the PIN screen come back empty, and generating a puzzle is often too quick to
+  rotate during it. A scratch build with a `Thread.sleep` in the generator makes that repeatable.
