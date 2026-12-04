@@ -290,6 +290,9 @@ public class PuzzleFragmentActivity extends AppFragmentActivity implements
 				!drawerOpen && mPuzzleFragment != null
 						&& mPuzzleFragment.showClearGrid());
 
+		menu.findItem(R.id.action_copy_cell_values).setVisible(
+				!drawerOpen && mPuzzleFragment != null && mPuzzleFragment.isActive());
+
 		// Determine position of new game button
 		menu.findItem(R.id.action_new_game)
 				.setVisible(!drawerOpen)
@@ -320,6 +323,7 @@ public class PuzzleFragmentActivity extends AppFragmentActivity implements
 		ACTION_REVEAL_OPERATOR(R.id.action_reveal_operator),
 		ACTION_SHOW_SOLUTION(R.id.action_show_solution),
 		ACTION_CLEAR_GRID(R.id.action_clear_grid),
+		ACTION_COPY_CELL_VALUES(R.id.action_copy_cell_values),
 		ACTION_SHARE(R.id.action_share),
 		ACTION_PUZZLE_SETTINGS(R.id.action_puzzle_settings),
 		ACTION_SEND_FEEDBACK(R.id.action_send_feedback),
@@ -379,6 +383,11 @@ public class PuzzleFragmentActivity extends AppFragmentActivity implements
 			case ACTION_CLEAR_GRID:
 				if (mPuzzleFragment != null) {
 					mPuzzleFragment.clearGrid();
+				}
+				return true;
+			case ACTION_COPY_CELL_VALUES:
+				if (mPuzzleFragment != null) {
+					mPuzzleFragment.copyCellValues();
 				}
 				return true;
 			case ACTION_SHARE:

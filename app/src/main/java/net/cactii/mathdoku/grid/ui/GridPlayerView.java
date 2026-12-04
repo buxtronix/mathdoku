@@ -1,5 +1,8 @@
 package net.cactii.mathdoku.grid.ui;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.cactii.mathdoku.R;
 import net.cactii.mathdoku.grid.CellChange;
 import net.cactii.mathdoku.grid.Grid;
@@ -36,6 +39,11 @@ public class GridPlayerView extends GridViewerView implements OnTouchListener {
 	private SwipeMotion mSwipeMotion;
 
 	private GridInputMode mInputMode;
+
+	private GridCell mCopySource;
+	private GridCell mCopyTarget;
+	private int mCopiedValue;
+	private final List<Integer> mCopiedCandidates = new ArrayList<>();
 
 	// Reference to the last ticker tape started by the grid view player.
 	TickerTape mTickerTape;
@@ -75,6 +83,10 @@ public class GridPlayerView extends GridViewerView implements OnTouchListener {
 	public boolean onTouch(View arg0, MotionEvent event) {
 		if (mGrid == null || !mGrid.isActive())
 			return false;
+
+		if (isCopyingCellValues()) {
+			return onCopyTouch(event);
+		}
 
 		// On down event select the cell but no further processing until we are
 		// sure the long press event has been caught.
@@ -208,7 +220,106 @@ public class GridPlayerView extends GridViewerView implements OnTouchListener {
 		return mGrid.getSelectedCell();
 	}
 
+	public boolean startCopyingCellValues() {
+		GridCell source = mGrid == null || !mGrid.isActive() ? null : mGrid.getSelectedCell();
+		if (source == null || source.isEmpty()) {
+			return false;
+		}
+		stopCopyingCellValues();
+		mCopySource = source;
+		mCopiedValue = source.getUserValue();
+		for (int digit = 1; digit <= mGridSize; digit++) {
+			if (source.hasPossible(digit)) {
+				mCopiedCandidates.add(digit);
+			}
+		}
+		mSwipeMotion = null;
+		clearTickerTape();
+		invalidate();
+		return true;
+	}
+
+	public boolean isCopyingCellValues() {
+		return mCopySource != null;
+	}
+
+	public void stopCopyingCellValues() {
+		mCopySource = null;
+		mCopyTarget = null;
+		mCopiedCandidates.clear();
+	}
+
+	private boolean onCopyTouch(MotionEvent event) {
+		switch (event.getActionMasked()) {
+		case MotionEvent.ACTION_DOWN:
+			mCopyTarget = copyCellAt(event);
+			break;
+		case MotionEvent.ACTION_MOVE:
+			if (mCopyTarget != copyCellAt(event)) {
+				mCopyTarget = null;
+			}
+			break;
+		case MotionEvent.ACTION_UP:
+			GridCell target = mCopyTarget;
+			mCopyTarget = null;
+			if (target != null && target == copyCellAt(event)) {
+				copyValuesTo(target);
+			}
+			break;
+		case MotionEvent.ACTION_CANCEL:
+			mCopyTarget = null;
+			break;
+		}
+		return true;
+	}
+
+	private GridCell copyCellAt(MotionEvent event) {
+		float column = (event.getX() - mBorderWidth) / mGridCellSize;
+		float row = (event.getY() - mBorderWidth) / mGridCellSize;
+		return row >= 0 && row < mGridSize && column >= 0 && column < mGridSize
+				? mGrid.getCellAt((int) row, (int) column) : null;
+	}
+
+	private void copyValuesTo(GridCell target) {
+		if (target == mCopySource || target.isRevealed() || hasCopiedValues(target)) {
+			return;
+		}
+		playSoundEffect(SoundEffectConstants.CLICK);
+		mGrid.setSelectedCell(target);
+		CellChange move = target.saveUndoInformation(null);
+		target.setUserValue(mCopiedValue);
+		if (mGrid.isActive()) {
+			for (int candidate : mCopiedCandidates) {
+				target.addPossible(candidate);
+			}
+			if (mCopiedValue != 0 && mPreferences.isPuzzleSettingClearMaybesEnabled()) {
+				mGrid.clearRedundantPossiblesInSameRowOrColumn(move);
+			}
+			checkGridValidity(target);
+			if (mTouchedListener != null) {
+				mTouchedListener.gridTouched(target);
+			}
+			((PuzzleFragmentActivity) mContext).invalidateOptionsMenu();
+		}
+		invalidate();
+	}
+
+	private boolean hasCopiedValues(GridCell target) {
+		if (target.getUserValue() != mCopiedValue || target.countPossibles() != mCopiedCandidates.size()) {
+			return false;
+		}
+		for (int candidate : mCopiedCandidates) {
+			if (!target.hasPossible(candidate)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	public void digitSelected(int newValue) {
+		if (isCopyingCellValues()) {
+			return;
+		}
 		GridCell selectedCell = mGrid.getSelectedCell();
 		if (selectedCell == null) {
 			// It should not be possible to select a digit without having
@@ -275,6 +386,10 @@ public class GridPlayerView extends GridViewerView implements OnTouchListener {
 			}
 		}
 
+		checkGridValidity(selectedCell);
+	}
+
+	private void checkGridValidity(GridCell selectedCell) {
 		// Each cell in the same column or row as the given cell has to be
 		// checked for duplicate values.
 		int targetRow = selectedCell.getRow();
@@ -352,6 +467,7 @@ public class GridPlayerView extends GridViewerView implements OnTouchListener {
 	@Override
 	public void loadNewGrid(Grid grid) {
 		super.loadNewGrid(grid);
+		stopCopyingCellValues();
 
 		// Reset the swipe motion
 		mSwipeMotion = null;
@@ -504,6 +620,9 @@ public class GridPlayerView extends GridViewerView implements OnTouchListener {
 	 * Toggle the input mode to the other mode
 	 */
 	public void toggleInputMode() {
+		if (isCopyingCellValues()) {
+			return;
+		}
 		mInputMode = (mInputMode == GridInputMode.NORMAL ? GridInputMode.MAYBE
 				: GridInputMode.NORMAL);
 		invalidate();

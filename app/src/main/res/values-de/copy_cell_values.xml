@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_copy_cell_values">Zellinhalte kopieren</string>
+    <string name="copy_cell_select_source">Wähle zuerst eine Zelle mit einer Zahl oder Kandidaten aus.</string>
+    <string name="copy_cell_tap_targets">Zum Kopieren auf Zielzellen tippen</string>
+</resources>

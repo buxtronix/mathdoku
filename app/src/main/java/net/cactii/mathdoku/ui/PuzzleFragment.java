@@ -36,7 +36,10 @@ import android.os.Bundle;
 import android.support.v4.app.FragmentActivity;
 import android.util.DisplayMetrics;
 import android.util.Log;
+import android.view.ActionMode;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.View.OnClickListener;
@@ -74,6 +77,7 @@ public class PuzzleFragment extends android.support.v4.app.Fragment implements
 	public Painter mPainter;
 
 	private GameTimer mTimerTask;
+	private ActionMode mCopyActionMode;
 
 	private RelativeLayout mPuzzleGridLayout;
 	private TextView mTimerText;
@@ -368,6 +372,7 @@ public class PuzzleFragment extends android.support.v4.app.Fragment implements
 
 	@Override
 	public void onPause() {
+		finishCopyMode();
 		// Store preference counters as they are kept in internal memory for
 		// performance reasons.
 		if (mMathDokuPreferences != null) {
@@ -511,6 +516,7 @@ public class PuzzleFragment extends android.support.v4.app.Fragment implements
 		mGrid.setSolvedHandler(mGrid.new OnSolvedListener() {
 			@Override
 			public void puzzleSolved() {
+				finishCopyMode();
 				// Stop the time and unselect the current cell and cage. Finally
 				// save the grid.
 				stopTimer();
@@ -575,6 +581,7 @@ public class PuzzleFragment extends android.support.v4.app.Fragment implements
 	 *            The grid to display.
 	 */
 	public void setNewGrid(Grid grid) {
+		finishCopyMode();
 		if (grid != null) {
 			mGrid = grid;
 			mGridPlayerView.loadNewGrid(grid);
@@ -937,7 +944,8 @@ public class PuzzleFragment extends android.support.v4.app.Fragment implements
 	 */
 	@SuppressLint("NewApi") private void setClearAndUndoButtonVisibility(GridCell cell) {
 		boolean digitButtons = mMathDokuPreferences.isDigitButtonsVisible();
-		boolean hideClear = cell == null || cell.isEmpty();
+		boolean hideClear = cell == null || cell.isEmpty()
+				|| mGridPlayerView.isCopyingCellValues();
 		boolean hideUndo = mGrid == null || mGrid.countMoves() == 0 || mGrid.isActive() == false;
 		if (digitButtons) {
 			if (mDigitC != null) {
@@ -1001,6 +1009,60 @@ public class PuzzleFragment extends android.support.v4.app.Fragment implements
 		}
 	}
 	
+	void copyCellValues() {
+		if (!isActive() || mCopyActionMode != null) {
+			return;
+		}
+		GridCell source = mGrid.getSelectedCell();
+		if (source == null || source.isEmpty()) {
+			Toast.makeText(mContext, R.string.copy_cell_select_source, Toast.LENGTH_SHORT).show();
+			return;
+		}
+		mCopyActionMode = getActivity().startActionMode(new ActionMode.Callback() {
+			@Override
+			public boolean onCreateActionMode(ActionMode mode, Menu menu) {
+				mode.setTitle(R.string.copy_cell_tap_targets);
+				return mGridPlayerView.startCopyingCellValues();
+			}
+
+			@Override
+			public boolean onPrepareActionMode(ActionMode mode, Menu menu) {
+				return false;
+			}
+
+			@Override
+			public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
+				return false;
+			}
+
+			@Override
+			public void onDestroyActionMode(ActionMode mode) {
+				mCopyActionMode = null;
+				mGridPlayerView.stopCopyingCellValues();
+				updateCopyControls();
+			}
+		});
+		if (mCopyActionMode != null) {
+			updateCopyControls();
+		}
+	}
+
+	private void finishCopyMode() {
+		if (mCopyActionMode != null) {
+			mCopyActionMode.finish();
+		}
+	}
+
+	private void updateCopyControls() {
+		boolean copying = mGridPlayerView.isCopyingCellValues();
+		for (View button : allButtons(false)) {
+			if (button != mDigitC && button != mDigitU) {
+				button.setEnabled(!copying);
+			}
+		}
+		setClearAndUndoButtonVisibility(mGrid.getSelectedCell());
+	}
+
 	public boolean isActive() {
 		return (mGrid != null && mGrid.isActive());
 	}
