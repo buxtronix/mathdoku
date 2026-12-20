@@ -23,7 +23,7 @@
     <item
         android:id="@+id/action_copy_cell_values"
         android:icon="@drawable/copy_cell_values"
-        android:orderInCategory="2"
+        android:orderInCategory="0"
         android:showAsAction="always"
         android:title="@string/action_copy_cell_values"/>
     <item
