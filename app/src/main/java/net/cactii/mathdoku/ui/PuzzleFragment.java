@@ -946,6 +946,9 @@ public class PuzzleFragment extends android.support.v4.app.Fragment implements
 		boolean digitButtons = mMathDokuPreferences.isDigitButtonsVisible();
 		boolean hideClear = cell == null || cell.isEmpty()
 				|| mGridPlayerView.isCopyingCellValues();
+		if (getActivity() != null) {
+			getActivity().invalidateOptionsMenu();
+		}
 		boolean hideUndo = mGrid == null || mGrid.countMoves() == 0 || mGrid.isActive() == false;
 		if (digitButtons) {
 			if (mDigitC != null) {
@@ -1009,6 +1012,11 @@ public class PuzzleFragment extends android.support.v4.app.Fragment implements
 		}
 	}
 	
+	boolean showCopyCellValues() {
+		return isActive() && !mGridPlayerView.isCopyingCellValues()
+				&& mGrid.getSelectedCell() != null && !mGrid.getSelectedCell().isEmpty();
+	}
+
 	void copyCellValues() {
 		if (!isActive() || mCopyActionMode != null) {
 			return;

@@ -291,7 +291,7 @@ public class PuzzleFragmentActivity extends AppFragmentActivity implements
 						&& mPuzzleFragment.showClearGrid());
 
 		menu.findItem(R.id.action_copy_cell_values).setVisible(
-				!drawerOpen && mPuzzleFragment != null && mPuzzleFragment.isActive());
+				!drawerOpen && mPuzzleFragment != null && mPuzzleFragment.showCopyCellValues());
 
 		// Determine position of new game button
 		menu.findItem(R.id.action_new_game)
