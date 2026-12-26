@@ -29,6 +29,12 @@
         android:showAsAction="never"
         android:title="@string/action_clear_grid"/>
     <item
+        android:id="@+id/action_copy_cell_values"
+        android:icon="@drawable/copy_cell_values"
+        android:orderInCategory="0"
+        android:showAsAction="always"
+        android:title="@string/action_copy_cell_values"/>
+    <item
         android:id="@+id/action_share"
         android:icon="@drawable/social_share"
         android:orderInCategory="80"

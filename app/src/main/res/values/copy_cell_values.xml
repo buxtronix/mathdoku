@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_copy_cell_values">Copy cell values</string>
+    <string name="copy_cell_select_source">Select a cell with a number or candidates first.</string>
+    <string name="copy_cell_tap_targets">Tap target cells to copy</string>
+</resources>
